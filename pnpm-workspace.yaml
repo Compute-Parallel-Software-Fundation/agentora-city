@@ -1,0 +1,5 @@
+packages:
+  - apps/*
+  - packages/*
+overrides:
+  pglite-prisma-adapter>@prisma/driver-adapter-utils: 6.19.0

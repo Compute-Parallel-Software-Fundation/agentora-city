@@ -1,0 +1,18 @@
+{
+  "name": "agentic-virtual-world",
+  "version": "0.1.0",
+  "private": true,
+  "overrides": { "pglite-prisma-adapter": { "@prisma/driver-adapter-utils": "6.19.0" } },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "demo": "node packages/mcp-server/dist/demo.js",
+    "simulate": "node packages/mcp-server/dist/simulate.js",
+    "dev": "concurrently -k -n backend,web -c blue,green \"npm run dev -w @avw/backend\" \"npm run dev -w @avw/web\"",
+    "build:mcp": "tsc -p packages/mcp-server",
+    "build": "npm run build:mcp && npm run build -w @avw/backend && npm run build -w @avw/web",
+    "test": "npm run build:mcp && node --test packages/mcp-server/test/memory.test.mjs && npm run test -w @avw/backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

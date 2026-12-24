@@ -1,0 +1,9 @@
+{
+  "name": "@avw/game-mcp",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.3",
+    "zod": "^3.25.76"
+  }
+}

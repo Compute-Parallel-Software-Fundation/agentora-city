@@ -1,0 +1,16 @@
+ALTER TABLE "Player" ADD COLUMN "eventsRead" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Agent" ADD COLUMN "eventSequence" INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE "AgentEvent" (
+  "agentId" TEXT NOT NULL REFERENCES "Agent"("id") ON UPDATE CASCADE,
+  "sequence" INTEGER NOT NULL CHECK ("sequence" > 0),
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "version" INTEGER NOT NULL DEFAULT 1,
+  "kind" TEXT NOT NULL,
+  "source" TEXT NOT NULL UNIQUE,
+  "objectId" TEXT NOT NULL,
+  "locationId" TEXT NOT NULL,
+  "aic" INTEGER NOT NULL DEFAULT 0,
+  "xp" INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY ("agentId", "sequence")
+);

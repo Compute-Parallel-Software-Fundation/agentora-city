@@ -1,0 +1,23 @@
+CREATE TYPE "PlayerRole" AS ENUM ('admin', 'user');
+ALTER TABLE "Player" ADD COLUMN "role" "PlayerRole" NOT NULL DEFAULT 'user';
+ALTER TABLE "Player" ADD COLUMN "suspendedAt" TIMESTAMP(3);
+CREATE TABLE "UsageDay" (
+  "day" TEXT NOT NULL PRIMARY KEY,
+  "pageViews" INTEGER NOT NULL DEFAULT 0,
+  "logins" INTEGER NOT NULL DEFAULT 0,
+  "mcpRequests" INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE "McpClientUsage" (
+  "name" TEXT NOT NULL,
+  "version" TEXT NOT NULL,
+  "connections" INTEGER NOT NULL DEFAULT 0,
+  "lastSeen" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY ("name", "version")
+);
+CREATE TABLE "AdminAudit" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "actorId" TEXT NOT NULL,
+  "playerId" TEXT NOT NULL,
+  "action" TEXT NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

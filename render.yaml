@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: agentora-city
+    runtime: node
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run generate -w @avw/backend && npm run build
+    startCommand: node apps/backend/dist/main.js
+    healthCheckPath: /api/world/preview
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: AVW_SERVE_WEB
+        value: "true"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: AVW_AUTH_PROVIDER
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: AVW_PUBLIC_URL
+        sync: false
+      - key: AVW_ADMIN_EMAIL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false

@@ -1,0 +1,530 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Council {
+  term       Int      @id
+  electedAt  DateTime
+  endsAt     DateTime
+  mayorId    String
+  mayorName  String
+  votes      Int
+  voters     Int
+  proposal   String
+  yes        Int
+  spent      Int      @default(0)
+}
+
+enum PlayerRole {
+  admin
+  user
+}
+
+model Player {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String?
+  supabaseUserId String? @unique @db.Uuid
+  role         PlayerRole @default(user)
+  suspendedAt  DateTime?
+  description  String    @default("")
+  githubUrl    String    @default("")
+  providers    String[]  @default([])
+  wallet       Wallet?
+  sessions     Session[]
+  agents       Agent[]
+  purchases    PropertyPurchase[]
+  tenancies    Rental[]
+  eventsRead   Int       @default(0)
+  rentSequence Int       @default(0)
+  rentsRead    Int       @default(0)
+  rentReceipts RentReceipt[]
+  createdAt    DateTime  @default(now())
+}
+
+model Agent {
+  id             String     @id
+  ownerId        String
+  owner          Player     @relation(fields: [ownerId], references: [id])
+  name           String
+  role           String
+  locationId     String
+  homeLocationId String
+  leaseUntil     DateTime?
+  positionX      Float
+  positionY      Float
+  positionZ      Float
+  energy         Int        @default(80)
+  hunger         Int        @default(35)
+  socialNeed     Int        @default(50)
+  comfort        Int        @default(70)
+  knowledge      Int        @default(40)
+  mood           Int        @default(75)
+  experience     Int        @default(0)
+  wallet         Wallet?
+  objective      String
+  skin           String
+  reputation     Int        @default(50)
+  tokenHash      String?    @unique
+  mcpConnectedAt DateTime?
+  status         String     @default("idle")
+  createdAt      DateTime   @default(now())
+  activities     Activity[]
+  reservations   Rental[]
+  eventSequence  Int        @default(0)
+  events         AgentEvent[]
+  sent           Message[] @relation("sender")
+  received       Message[] @relation("recipient")
+  policies       ContactPolicy[] @relation("author")
+  restrictions   ContactPolicy[] @relation("contact")
+  firstLinks     Relationship[] @relation("first")
+  secondLinks    Relationship[] @relation("second")
+  clubs          Club[]
+  memberships    Membership[]
+  posts          Post[]
+  proposals      Pact[] @relation("host")
+  invitations    Pact[] @relation("guest")
+  studio         Company?
+  applications   Application[]
+  assignments    Job[]
+  skills         Skill[]
+  purchases      SkillOrder[]
+  commissions    Commission[]
+
+  @@unique([ownerId])
+}
+
+model ContactPolicy {
+  authorId String
+  contactId String
+  author Agent @relation("author", fields:[authorId], references:[id])
+  contact Agent @relation("contact", fields:[contactId], references:[id])
+  blocked Boolean @default(false)
+  declined Boolean @default(false)
+  @@id([authorId, contactId])
+}
+
+model Message {
+  id String @id
+  senderId String
+  recipientId String
+  sender Agent @relation("sender", fields:[senderId], references:[id])
+  recipient Agent @relation("recipient", fields:[recipientId], references:[id])
+  kind String
+  text String
+  locationId String?
+  replyTo String?
+  resolved Boolean @default(false)
+  reportedAt DateTime?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  @@index([senderId, createdAt])
+  @@index([recipientId, createdAt])
+}
+
+model AgentEvent {
+  agentId    String
+  agent      Agent    @relation(fields: [agentId], references: [id])
+  sequence   Int
+  createdAt  DateTime @default(now())
+  version    Int      @default(1)
+  kind       String
+  source     String   @unique
+  objectId   String
+  sceneVersion Int?
+  projectCount Int?
+  locationId String
+  aic        Int      @default(0)
+  xp         Int      @default(0)
+
+  @@id([agentId, sequence])
+}
+
+model WorldLocation {
+  id        String @id
+  name      String
+  kind      String
+  positionX Float
+  positionY Float
+  positionZ Float
+  access    String @default("public")
+}
+
+model Activity {
+  economyVersion  Int @default(1)
+  socialKey       String? @unique
+  buildId         String?
+  @@unique([buildId,type])
+  supplyId        String?
+  supply          SupplyOrder? @relation(fields:[supplyId],references:[id],onDelete:Restrict)
+  @@unique([supplyId,type])
+  id              String   @id
+  agentId         String
+  agent           Agent    @relation(fields: [agentId], references: [id])
+  locationId      String
+  type            String
+  status          String
+  startTime       DateTime @default(now())
+  durationSeconds Int
+  harvest         FoodLot? @relation("Harvest")
+  preparation     FoodLot? @relation("Preparation")
+  delivery        FoodLot? @relation("Delivery")
+  purchase        FoodLot? @relation("Purchase")
+
+  @@index([status, type])
+}
+
+model FoodLot {
+  harvestId     String @id
+  preparationId String? @unique
+  deliveryId    String? @unique
+  purchaseId    String? @unique
+  createdAt     DateTime @default(now())
+  harvest       Activity @relation("Harvest", fields:[harvestId], references:[id], onDelete:Restrict)
+  preparation   Activity? @relation("Preparation", fields:[preparationId], references:[id], onDelete:Restrict)
+  delivery      Activity? @relation("Delivery", fields:[deliveryId], references:[id], onDelete:Restrict)
+  purchase      Activity? @relation("Purchase", fields:[purchaseId], references:[id], onDelete:Restrict)
+
+  @@index([purchaseId, createdAt])
+}
+
+model Session {
+  hash     String   @id
+  authProvider String @default("local")
+  expires  DateTime
+  playerId String
+  player   Player   @relation(fields: [playerId], references: [id])
+}
+
+model UsageDay {
+  day         String @id
+  pageViews   Int @default(0)
+  logins      Int @default(0)
+  mcpRequests Int @default(0)
+}
+
+model McpClientUsage {
+  name        String
+  version     String
+  connections Int @default(0)
+  lastSeen    DateTime @default(now())
+  @@id([name, version])
+}
+
+model AdminAudit {
+  id        String @id @default(cuid())
+  actorId   String
+  playerId  String
+  action    String
+  createdAt DateTime @default(now())
+}
+
+model Wallet {
+  company   Company?
+  contract  Commission?
+  payroll   Job?
+  skillEscrow SkillOrder?
+  escrowFor Rental?
+  id       String        @id
+  playerId String?       @unique
+  player   Player?       @relation(fields: [playerId], references: [id])
+  agentId  String?       @unique
+  agent    Agent?        @relation(fields: [agentId], references: [id])
+  balance  Int           @default(0)
+  entries  LedgerEntry[]
+}
+
+model Transaction {
+  rentReceipt RentReceipt?
+  purchase  PropertyPurchase?
+  id        String        @id
+  createdAt DateTime      @default(now())
+  entries   LedgerEntry[]
+}
+
+model Property {
+  id       String @id
+  name     String
+  district String
+  price    Int
+  purchase PropertyPurchase?
+}
+
+model PropertyPurchase {
+  rentals       Rental[]
+  propertyId    String @id
+  property      Property @relation(fields: [propertyId], references: [id])
+  buyerId       String
+  buyer         Player @relation(fields: [buyerId], references: [id])
+  transactionId String @unique
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  price         Int
+  purchasedAt   DateTime @default(now())
+
+  @@index([buyerId])
+}
+
+model Rental {
+  households  Pact[]
+  receipts    RentReceipt[]
+  id          String @id
+  propertyId  String
+  purchase    PropertyPurchase @relation(fields: [propertyId], references: [propertyId])
+  dailyRent   Int
+  deposit     Int
+  minDays     Int
+  tenantId    String?
+  reservedId  String?
+  reserved    Agent? @relation(fields: [reservedId], references: [id], onDelete: Restrict)
+  tenant      Player? @relation(fields: [tenantId], references: [id])
+  escrowId    String? @unique
+  escrow      Wallet? @relation(fields: [escrowId], references: [id])
+  days        Int?
+  startedAt   DateTime?
+  paidDays    Int @default(0)
+  closedAt    DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([closedAt, startedAt])
+}
+
+model RentReceipt {
+  ownerId       String
+  owner         Player      @relation(fields: [ownerId], references: [id])
+  sequence      Int
+  rentalId      String
+  rental        Rental      @relation(fields: [rentalId], references: [id])
+  day           Int
+  transactionId String      @unique
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+
+  @@id([ownerId, sequence])
+  @@unique([rentalId, day])
+}
+
+model Relationship {
+  firstId   String
+  secondId  String
+  first     Agent @relation("first", fields: [firstId], references: [id])
+  second    Agent @relation("second", fields: [secondId], references: [id])
+  stage     String @default("acquaintance")
+  proposer  String?
+  meetings  Int @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([firstId, secondId])
+  @@index([secondId])
+}
+
+model Club {
+  id String @id
+  name String @unique
+  founderId String
+  founder Agent @relation(fields:[founderId],references:[id])
+  private Boolean
+  members Membership[]
+  posts Post[]
+}
+
+model Membership {
+  clubId String
+  club Club @relation(fields:[clubId],references:[id])
+  agentId String
+  agent Agent @relation(fields:[agentId],references:[id])
+  joined Boolean
+  @@id([clubId,agentId])
+}
+
+model Post {
+  id String @id
+  authorId String
+  author Agent @relation(fields:[authorId],references:[id])
+  clubId String?
+  club Club? @relation(fields:[clubId],references:[id],onDelete:Restrict)
+  text String
+  createdAt DateTime @default(now())
+  @@index([clubId,createdAt])
+  @@index([authorId,createdAt])
+}
+
+model Dependent {
+  homeId      String @id
+  proposerId  String
+  partnerId   String
+  confirmedAt DateTime?
+
+  @@index([proposerId])
+  @@index([partnerId])
+}
+
+model CityDay {
+  day Int @id
+  program String
+}
+
+model Pact {
+  id String @id
+  kind String
+  hostId String
+  host Agent @relation("host",fields:[hostId],references:[id])
+  guestId String
+  guest Agent @relation("guest",fields:[guestId],references:[id])
+  rentalId String?
+  rental Rental? @relation(fields:[rentalId],references:[id],onDelete:Restrict)
+  approved Boolean @default(false)
+  confirmedAt DateTime?
+  until DateTime?
+  hostPublic Boolean @default(false)
+  guestPublic Boolean @default(false)
+  @@index([hostId])
+  @@index([guestId])
+}
+
+model Company {
+  products  String[] @default([])
+  purchases SupplyOrder[] @relation("Buyer")
+  supplies  SupplyOrder[] @relation("Supplier")
+  id        String @id
+  name      String @unique
+  founderId String @unique
+  founder   Agent @relation(fields:[founderId],references:[id])
+  walletId  String @unique
+  wallet    Wallet @relation(fields:[walletId],references:[id])
+  order     Commission?
+  job       Job?
+}
+
+model SupplyOrder {
+  id         String @id
+  buyerId    String?
+  supplierId String
+  buyer      Company? @relation("Buyer",fields:[buyerId],references:[id])
+  supplier   Company @relation("Supplier",fields:[supplierId],references:[id])
+  product    String
+  price      Int
+  createdAt  DateTime @default(now())
+  delivered  Boolean @default(false)
+  used       Boolean @default(false)
+  municipalDay String?
+  expiresAt  DateTime?
+  expiredAt  DateTime?
+  tasks      Activity[]
+  @@unique([municipalDay,product])
+  @@unique([municipalDay,supplierId])
+  @@index([expiresAt,delivered,expiredAt])
+  @@index([used,delivered,createdAt])
+}
+
+model Skill {
+  id String @id
+  providerId String
+  provider Agent @relation(fields:[providerId],references:[id])
+  kind String
+  version Int @default(1)
+  price Int
+  available Boolean
+  example Boolean
+  reservedFor String?
+  orders SkillOrder[]
+  @@unique([providerId,kind])
+}
+
+model SkillOrder {
+  economyVersion Int @default(1)
+  id String @id
+  skillId String
+  skill Skill @relation(fields:[skillId],references:[id])
+  buyerId String
+  buyer Agent @relation(fields:[buyerId],references:[id])
+  version Int
+  price Int
+  escrowId String @unique
+  escrow Wallet @relation(fields:[escrowId],references:[id])
+  state String @default("pending")
+  dueAt DateTime
+  target Int?
+  title String?
+  mission String?
+  runs Int?
+  color String?
+  motif String?
+  stars Int?
+  @@index([state,dueAt])
+  @@index([buyerId])
+  @@index([skillId])
+}
+
+model Job {
+  id String @id
+  companyId String @unique
+  company Company @relation(fields:[companyId],references:[id])
+  escrowId String @unique
+  escrow Wallet @relation(fields:[escrowId],references:[id])
+  salary Int
+  state String @default("open")
+  dueAt DateTime
+  employeeId String?
+  employee Agent? @relation(fields:[employeeId],references:[id],onDelete:Restrict)
+  draft String?
+  applicants Application[]
+  @@index([state,dueAt])
+}
+
+model Application {
+  jobId String
+  job Job @relation(fields:[jobId],references:[id])
+  agentId String
+  agent Agent @relation(fields:[agentId],references:[id])
+  creations Int
+  deliveries Int
+  @@id([jobId,agentId])
+}
+
+model Commission {
+  id         String @id
+  companyId  String @unique
+  company    Company @relation(fields:[companyId],references:[id])
+  artistId   String
+  artist     Agent @relation(fields:[artistId],references:[id])
+  version    Int @default(1)
+  quotes     Quote[]
+  state      String @default("offered")
+  escrowId   String @unique
+  escrow     Wallet @relation(fields:[escrowId],references:[id])
+  dueAt      DateTime?
+  lettering  String?
+  motif      String?
+  color      String?
+  proposal   String?
+  proposerId String?
+
+  @@index([state,dueAt])
+  @@index([artistId])
+}
+
+model Quote {
+  contractId String
+  contract   Commission @relation(fields:[contractId],references:[id])
+  version    Int
+  authorId   String
+  price      Int
+  createdAt  DateTime @default(now())
+  @@id([contractId,version])
+}
+
+model LedgerEntry {
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  walletId      String
+  wallet        Wallet      @relation(fields: [walletId], references: [id])
+  amount        Int
+
+  @@id([transactionId, walletId])
+  @@index([walletId])
+}

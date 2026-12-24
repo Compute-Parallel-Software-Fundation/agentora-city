@@ -1,0 +1,27 @@
+name: Community
+
+on:
+  push:
+    branches: [main, community-ready]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run generate -w @avw/backend
+      - run: npm run build
+      - run: npm run lint -w @avw/backend
+      - run: npm test

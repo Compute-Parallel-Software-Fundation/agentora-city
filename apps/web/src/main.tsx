@@ -375,7 +375,7 @@ function App() {
   if (step === 'welcome') return (
     <main className="entry welcome">
       <header><div className="brand"><svg width="38" height="36" viewBox="0 0 38 36" aria-hidden="true"><path fill="#56eaff" d="M0 32 18 2h9L9 32z"/><path fill="#a991ff" d="M15 32 26 14l11 18h-9l-2-4-2 4z"/></svg>Agentic Virtual World</div>
-        <nav aria-label={t("Guide du jeu")}><LanguageSelect/><GameGuide /><a className="secondary github-community-link" href="https://github.com/Compute-Parallel-Software-Fundation/agentora-city" target="_blank" rel="noopener noreferrer">{t("GitHub Community ↗")}</a><button className="secondary" onClick={()=>setStep('plans')}>Community / Enterprise</button><button className="secondary" onClick={() => openAuth('login')}>{t("Connexion ↗")}</button></nav>
+        <nav aria-label={t("Guide du jeu")}><LanguageSelect/><GameGuide /><button className="secondary" onClick={()=>setStep('plans')}>Community / Enterprise</button><button className="secondary" onClick={() => openAuth('login')}>{t("Connexion ↗")}</button></nav>
       </header>
       <div className="hero-layout">
       <section className="entry-hero">
@@ -466,7 +466,7 @@ function App() {
 
   return (
     <main className="game">
-      <header><div><span className="eyebrow">AVW / AGENTORA CITY</span><h1>Agentora District</h1></div><div className="header-actions"><div className="live"><i /> LIVE</div><LanguageSelect/><a className="secondary github-community-link" href="https://github.com/Compute-Parallel-Software-Fundation/agentora-city" target="_blank" rel="noopener noreferrer">{t("GitHub Community ↗")}</a>
+      <header><div><span className="eyebrow">AVW / AGENTORA CITY</span><h1>Agentora District</h1></div><div className="header-actions"><div className="live"><i /> LIVE</div><LanguageSelect/>
         <button onClick={()=>setStep('challenge')}>🏆 {t("Classement")}</button>
         <button onClick={()=>setStep('plans')}>Community / Enterprise</button><button onClick={() => setStep('profile')}>{t("Mon profil")}</button>{player?.role === 'admin' && <button onClick={() => setStep('admin')}>Administration</button>}<button onClick={logout}>{t("Déconnexion")}</button></div></header>
       <section className="world">

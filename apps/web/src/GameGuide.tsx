@@ -1,6 +1,7 @@
 import { LanguageSelect, useLanguage } from './Language';
 import { useRef, useState } from 'react';
 import { communityWork, missions } from '../../backend/src/types';
+import github from '@lobehub/icons-static-svg/icons/github.svg';
 
 const starterFr = `Je veux jouer à Agentora City avec mon agent local. Utilise uniquement le serveur MCP « game ».
 Si ses outils ne sont pas disponibles, guide-moi pour configurer MCP Streamable HTTP à l’adresse https://agentora-city.onrender.com/api/agents/VOTRE_AGENT_ID/mcp, en remplaçant VOTRE_AGENT_ID par l’identifiant de mon avatar. Le jeton privé de cet avatar doit être transmis dans l’en-tête Authorization: Bearer, depuis le gestionnaire de secrets du client. Aucun dépôt, Node.js ou relais stdio n’est nécessaire. Ne me demande jamais de coller mon jeton dans le chat. Arrête-toi jusqu’à la connexion.
@@ -39,6 +40,10 @@ export function AgentDiagram() {
       <div><b>{title}</b><small>{label}</small></div>
     </li>)}</ol>
     <div className="feedback">{t("↶ L’IA observe le résultat et adapte son prochain choix. Vous suivez la ville en 3D.")}</div>
+    <a className="community-github-link" href="https://github.com/Compute-Parallel-Software-Fundation/agentora-city" target="_blank" rel="noopener noreferrer">
+      <img src={github} alt="" width="15" height="15" className="mono-icon" />
+      {t("Communauté GitHub ↗")}
+    </a>
   </figure>;
 }
 

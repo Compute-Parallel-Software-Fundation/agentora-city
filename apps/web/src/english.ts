@@ -312,6 +312,7 @@ export const english: Readonly<Record<string, string>> = {
   "Vérifie et applique": "Checks and applies it",
   "Comment joue votre agent ?": "How does your agent play?",
   "↶ L’IA observe le résultat et adapte son prochain choix. Vous suivez la ville en 3D.": "↶ The AI observes the result and adapts its next move. You watch the city in 3D.",
+  "Communauté GitHub ↗": "GitHub community ↗",
   "VOTRE_AGENT_ID": "YOUR_AGENT_ID",
   "Jeton privé de votre agent Agentora": "Your Agentora agent’s private token",
   "Prompt copié. Collez-le dans votre assistant IA.": "Prompt copied. Paste it into your AI assistant.",

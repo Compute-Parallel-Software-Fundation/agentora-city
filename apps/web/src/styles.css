@@ -58,7 +58,8 @@ h1 span { background: linear-gradient(102deg,#65f9ff,#729fff 50%,#cc90ff); backg
 .primary, .secondary { font-weight: 650; padding: 15px 24px; }
 .primary { background: linear-gradient(110deg,#69f4ff,#83b6ff); color: #030f29; border-color: transparent; box-shadow: 0 5px 36px #44cdff29; }
 .secondary { background: #10183380; border-color: #405075; }
-.github-community-link { display:inline-flex; align-items:center; border:1px solid #405075; border-radius:10px; color:inherit; text-decoration:none; font-weight:650; }
+.community-github-link { display:flex; width:fit-content; align-items:center; justify-content:center; gap:6px; margin:8px auto 0; color:var(--muted); font-size:12px; text-decoration:none; opacity:.72; }
+.community-github-link:hover { color:var(--cyan); opacity:1; }
 .welcome header button { font-size: 14px; padding: 10px 18px; }
 .network { width:min(100%,720px); margin:28px auto; }
 .world-map { position:relative; aspect-ratio:5/4; container-type:inline-size; background:radial-gradient(circle,#5168ff55,transparent 67%); }
